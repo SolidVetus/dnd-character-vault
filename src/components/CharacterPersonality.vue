@@ -25,6 +25,8 @@ const text = reactive<Record<PersonalityField, string>>({
   flaws: '',
 })
 
+const syncedText = reactive({ ...text })
+
 const saving = reactive<Record<PersonalityField, boolean>>({
   traits: false,
   ideals: false,
@@ -64,17 +66,43 @@ const sections: {
   },
 ]
 
-function syncText() {
-  text.traits = props.personality.traits ?? ''
-  text.ideals = (props.personality.ideals ?? []).join('\n')
-  text.bonds = (props.personality.bonds ?? []).join('\n')
-  text.flaws = (props.personality.flaws ?? []).join('\n')
+function getFieldText(personality: Character['personality'], field: PersonalityField) {
+  if (field === 'traits') {
+    return personality.traits ?? ''
+  }
+
+  return (personality[field] ?? []).join('\n')
 }
 
-watch(() => props.personality, syncText, {
-  immediate: true,
-  deep: true,
-})
+function syncText() {
+  for (const section of sections) {
+    const value = getFieldText(props.personality, section.field)
+    text[section.field] = value
+  }
+
+  Object.assign(syncedText, text)
+}
+
+watch(
+  () => props.personality,
+  (personality) => {
+    for (const section of sections) {
+      const field = section.field
+      const value = getFieldText(personality, field)
+
+      if (text[field] === syncedText[field]) {
+        text[field] = value
+      }
+
+      syncedText[field] = value
+    }
+  },
+  {
+    immediate: true,
+  },
+)
+
+watch(() => props.characterId, syncText)
 
 function getPayload(field: PersonalityField) {
   if (field === 'traits') {
