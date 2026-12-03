@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { Character } from '@/types/character'
 import { getAvatarUrl } from '@/utils/avatar'
@@ -46,10 +46,12 @@ function getFormValues(identity: Character['identity']) {
 
 const form = reactive(getFormValues(props.identity))
 type IdentityField = keyof typeof form
+type FocusableField = { focus: () => void }
 
 const saving = ref(false)
 const savingField = ref<IdentityField | null>(null)
 const identityForm = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null)
+const fieldRefs = {} as Partial<Record<IdentityField, FocusableField>>
 const isSaving = computed(() => saving.value || savingField.value !== null)
 
 const fieldErrors = reactive<Record<IdentityField, string>>({
@@ -63,17 +65,6 @@ const fieldErrors = reactive<Record<IdentityField, string>>({
   age: '',
 })
 
-const fieldValidationMessages: Record<IdentityField, string> = {
-  characterName: 'Укажите имя персонажа',
-  playerName: 'Укажите имя игрока',
-  classLevel: 'Укажите класс и уровень',
-  race: 'Укажите расу',
-  background: 'Укажите предысторию',
-  alignment: 'Укажите мировоззрение',
-  experiencePoints: 'Укажите опыт',
-  age: 'Укажите возраст',
-}
-
 const avatarBusy = ref(false)
 const avatarInput = ref<HTMLInputElement | null>(null)
 const avatarUrl = computed(() => getAvatarUrl(props.identity.avatarUrl))
@@ -82,9 +73,49 @@ function syncForm(identity: Character['identity'] = props.identity) {
   Object.assign(form, getFormValues(identity))
 }
 
-function requiredInput(value: unknown, message: string): true | string {
-  if (typeof value === 'number') return Number.isFinite(value) ? true : message
-  return String(value ?? '').trim().length > 0 ? true : message
+function validateIdentityField(field: IdentityField, value: unknown): true | string {
+  if (field === 'characterName') {
+    const name = normalizeText(value)
+    if (name.trim().length === 0) return 'Имя персонажа не может быть пустым'
+    return true
+  }
+
+  if (field === 'age') {
+    if (value == null || value === '') return true
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 9999
+      ? true
+      : 'Возраст должен быть целым числом от 0 до 9999'
+  }
+
+  if (field === 'experiencePoints') {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 9999999
+      ? true
+      : 'Опыт должен быть целым числом от 0 до 9999999'
+  }
+
+  return true
+}
+
+function normalizeAge(value: unknown): number | null {
+  if (value == null || value === '') return null
+  return typeof value === 'number' ? value : Number(value)
+}
+
+function normalizeText(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function setFieldRef(field: IdentityField, instance: unknown) {
+  if (
+    instance !== null &&
+    typeof instance === 'object' &&
+    'focus' in instance &&
+    typeof instance.focus === 'function'
+  ) {
+    fieldRefs[field] = instance as FocusableField
+  } else {
+    delete fieldRefs[field]
+  }
 }
 
 function clearFieldError(field: IdentityField) {
@@ -174,20 +205,29 @@ async function saveIdentity() {
   if (isSaving.value) return
 
   const validation = await identityForm.value?.validate()
-  if (!validation?.valid) return
+  if (!validation?.valid) {
+    const firstInvalidField = (Object.keys(form) as IdentityField[]).find(
+      (field) => validateIdentityField(field, form[field]) !== true,
+    )
+    if (firstInvalidField) {
+      await nextTick()
+      fieldRefs[firstInvalidField]?.focus()
+    }
+    return
+  }
 
   saving.value = true
 
   try {
     const identity = await updateCharacterIdentity(props.characterId, {
-      characterName: form.characterName.trim(),
-      playerName: form.playerName,
-      classLevel: form.classLevel,
-      race: form.race,
-      background: form.background,
-      alignment: form.alignment,
+      characterName: normalizeText(form.characterName).trim(),
+      playerName: normalizeText(form.playerName),
+      classLevel: normalizeText(form.classLevel),
+      race: normalizeText(form.race),
+      background: normalizeText(form.background),
+      alignment: normalizeText(form.alignment),
       experiencePoints: form.experiencePoints,
-      age: form.age,
+      age: normalizeAge(form.age),
     })
 
     Object.assign(form, getFormValues(identity))
@@ -204,7 +244,7 @@ async function saveIdentity() {
 async function saveIdentityField(field: IdentityField) {
   if (isSaving.value) return
 
-  const validation = requiredInput(form[field], fieldValidationMessages[field])
+  const validation = validateIdentityField(field, form[field])
   if (validation !== true) {
     fieldErrors[field] = validation
     return
@@ -214,7 +254,14 @@ async function saveIdentityField(field: IdentityField) {
   savingField.value = field
 
   try {
-    const value = field === 'characterName' ? form.characterName.trim() : form[field]
+    const value =
+      field === 'characterName'
+        ? normalizeText(form.characterName).trim()
+        : field === 'age'
+          ? normalizeAge(form.age)
+          : field === 'experiencePoints'
+            ? form[field]
+            : normalizeText(form[field])
     const identity = await updateCharacterIdentity(props.characterId, {
       [field]: value,
     } as Partial<Character['identity']>)
@@ -260,25 +307,28 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.characterName"
+                    :ref="(instance) => setFieldRef('characterName', instance)"
                     class="identity-field"
-                    label="Имя персонажа"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите имя персонажа')]"
+                    label="Имя персонажа *"
+                    maxlength="100"
+                    :rules="[(value: unknown) => validateIdentityField('characterName', value)]"
                     :error-messages="fieldErrors.characterName"
                     :loading="savingField === 'characterName'"
                     :disabled="isSaving"
                     clearable
+                    required
                     @update:model-value="clearFieldError('characterName')"
                     @keydown.enter.prevent="saveIdentityField('characterName')"
-                    required
                   />
                 </v-col>
 
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.playerName"
+                    :ref="(instance) => setFieldRef('playerName', instance)"
                     class="identity-field"
                     label="Имя игрока"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите имя игрока')]"
+                    maxlength="100"
                     :error-messages="fieldErrors.playerName"
                     :loading="savingField === 'playerName'"
                     :disabled="isSaving"
@@ -291,9 +341,10 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.classLevel"
+                    :ref="(instance) => setFieldRef('classLevel', instance)"
                     class="identity-field"
                     label="Класс и уровень"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите класс и уровень')]"
+                    maxlength="100"
                     :error-messages="fieldErrors.classLevel"
                     :loading="savingField === 'classLevel'"
                     :disabled="isSaving"
@@ -306,9 +357,10 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.race"
+                    :ref="(instance) => setFieldRef('race', instance)"
                     class="identity-field"
                     label="Раса"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите расу')]"
+                    maxlength="100"
                     :error-messages="fieldErrors.race"
                     :loading="savingField === 'race'"
                     :disabled="isSaving"
@@ -321,9 +373,10 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.background"
+                    :ref="(instance) => setFieldRef('background', instance)"
                     class="identity-field"
                     label="Предыстория"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите предысторию')]"
+                    maxlength="100"
                     :error-messages="fieldErrors.background"
                     :loading="savingField === 'background'"
                     :disabled="isSaving"
@@ -336,9 +389,10 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model="form.alignment"
+                    :ref="(instance) => setFieldRef('alignment', instance)"
                     class="identity-field"
                     label="Мировоззрение"
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите мировоззрение')]"
+                    maxlength="100"
                     :error-messages="fieldErrors.alignment"
                     :loading="savingField === 'alignment'"
                     :disabled="isSaving"
@@ -351,13 +405,14 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model.number="form.experiencePoints"
+                    :ref="(instance) => setFieldRef('experiencePoints', instance)"
                     label="Опыт"
                     class="identity-field"
                     type="number"
                     min="0"
                     max="9999999"
                     clearable
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите опыт')]"
+                    :rules="[(value: unknown) => validateIdentityField('experiencePoints', value)]"
                     :error-messages="fieldErrors.experiencePoints"
                     :loading="savingField === 'experiencePoints'"
                     :disabled="isSaving"
@@ -369,13 +424,14 @@ async function saveIdentityField(field: IdentityField) {
                 <v-col cols="12" sm="6">
                   <v-text-field
                     v-model.number="form.age"
+                    :ref="(instance) => setFieldRef('age', instance)"
                     label="Возраст"
                     class="identity-field"
                     type="number"
                     min="0"
                     max="9999"
                     clearable
-                    :rules="[(value: unknown) => requiredInput(value, 'Укажите возраст')]"
+                    :rules="[(value: unknown) => validateIdentityField('age', value)]"
                     :error-messages="fieldErrors.age"
                     :loading="savingField === 'age'"
                     :disabled="isSaving"
