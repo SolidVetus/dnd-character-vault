@@ -47,6 +47,7 @@ export interface CharacterFeature {
   id: string
   name: string
   description: string
+  note: string | null
 }
 
 export interface SpellSlot {

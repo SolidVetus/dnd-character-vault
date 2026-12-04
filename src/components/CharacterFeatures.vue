@@ -120,6 +120,7 @@ async function removeFeature(feature: CharacterFeature) {
         <p v-if="feature.description" class="feature-description">
           {{ feature.description }}
         </p>
+        <p v-if="feature.note" class="feature-note"><strong>Заметка:</strong> {{ feature.note }}</p>
       </article>
 
       <v-btn
@@ -295,6 +296,7 @@ async function removeFeature(feature: CharacterFeature) {
 }
 
 .feature-description,
+.feature-note,
 .empty-state {
   margin: 0;
   color: var(--text-muted);
@@ -302,6 +304,10 @@ async function removeFeature(feature: CharacterFeature) {
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.feature-note strong {
+  color: var(--heading-color);
 }
 
 .empty-state {

@@ -173,7 +173,7 @@ async function saveField(field: PersonalityField) {
           rows="1"
           auto-grow
           variant="outlined"
-          :maxlength="section.field === 'traits' ? 5000 : 1000"
+          maxlength="1000"
           class="personality-block__textarea"
         />
 

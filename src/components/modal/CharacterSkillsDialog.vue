@@ -63,11 +63,6 @@ function toggleProficient() {
 }
 
 function validateForm(): boolean {
-  if (form.proficient && form.bonus === null) {
-    bonusError.value = 'Укажите дополнительный бонус при владении'
-    return false
-  }
-
   if (
     form.bonus !== null &&
     (!Number.isInteger(form.bonus) || form.bonus < -99 || form.bonus > 99)
@@ -166,7 +161,7 @@ async function saveSkill(closeAfterSave = false) {
             <v-text-field
               :model-value="form.bonus ?? ''"
               class="identity-field skill-bonus-field"
-              label="Дополнительный бонус"
+              label="Дополнительный бонус (необязательно)"
               type="number"
               min="-99"
               max="99"

@@ -58,8 +58,10 @@ async function saveProficienciesAndLanguages() {
         hint="Каждое владение или язык указывай с новой строки."
         persistent-hint
         rows="5"
+        maxlength="200"
         variant="outlined"
         class="proficiencies-languages__textarea"
+        :disabled="saving"
       />
 
       <v-card-actions class="proficiencies-languages__actions">

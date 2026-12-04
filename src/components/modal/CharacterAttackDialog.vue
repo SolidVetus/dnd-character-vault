@@ -73,10 +73,7 @@ function validateForm(): boolean {
     nameError.value = ''
   }
 
-  if (!isEditing.value && form.attackBonus === null) {
-    bonusError.value = 'Укажите бонус атаки'
-    valid = false
-  } else if (
+  if (
     form.attackBonus !== null &&
     (!Number.isInteger(form.attackBonus) || form.attackBonus < -99 || form.attackBonus > 99)
   ) {
@@ -201,13 +198,12 @@ async function deleteAttack() {
               <v-text-field
                 :model-value="form.attackBonus ?? ''"
                 class="attack-dialog-field"
-                label="Бонус атаки"
+                label="Бонус атаки (необязательно)"
                 type="number"
                 min="-99"
                 max="99"
                 step="1"
                 clearable
-                :required="!isEditing"
                 :error-messages="bonusError"
                 :disabled="saving"
                 @update:model-value="updateBonus"

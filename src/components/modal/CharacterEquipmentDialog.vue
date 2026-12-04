@@ -123,8 +123,8 @@ function validateCurrency(): boolean {
     const rawValue = currencyValues[field.key].trim()
     const value = rawValue === '' ? 0 : Number(rawValue)
 
-    if (!Number.isInteger(value) || value < 0 || value > 999) {
-      currencyErrors[field.key] = 'Введите целое число от 0 до 999'
+    if (!Number.isInteger(value) || value < 0 || value > 999999) {
+      currencyErrors[field.key] = 'Введите целое число от 0 до 999999'
       valid = false
     } else {
       currencyErrors[field.key] = ''
@@ -317,7 +317,7 @@ function closeDialog() {
               :model-value="itemForm.note"
               class="equipment-dialog-field"
               label="Заметка"
-              maxlength="2000"
+              maxlength="1000"
               rows="3"
               auto-grow
               clearable

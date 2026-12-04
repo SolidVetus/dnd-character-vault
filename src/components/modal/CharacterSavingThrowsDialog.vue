@@ -63,16 +63,11 @@ function toggleProficient() {
 }
 
 function validateForm(): boolean {
-  if (form.proficient && form.bonus === null) {
-    bonusError.value = 'Укажите дополнительный бонус при владении'
-    return false
-  }
-
   if (
     form.bonus !== null &&
-    (!Number.isInteger(form.bonus) || form.bonus < -1 || form.bonus > 11)
+    (!Number.isInteger(form.bonus) || form.bonus < -99 || form.bonus > 99)
   ) {
-    bonusError.value = 'Введите целое число от −1 до 11'
+    bonusError.value = 'Введите целое число от −99 до 99'
     return false
   }
 
@@ -168,8 +163,8 @@ async function saveSavingThrow(closeAfterSave = false) {
               class="identity-field saving-throw-bonus-field"
               label="Дополнительный бонус"
               type="number"
-              min="-1"
-              max="11"
+              min="-99"
+              max="99"
               step="1"
               clearable
               :error-messages="bonusError"

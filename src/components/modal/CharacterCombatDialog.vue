@@ -46,6 +46,7 @@ type CombatField = keyof typeof fieldErrors
 type NumericInput = number | string | null | undefined
 
 const saving = ref(false)
+const hitDicePattern = /^\d{1,2}d\d{1,3}$/
 
 const dialogTitle = computed(() =>
   props.section === 'combat' ? 'Редактирование боевых характеристик' : 'Редактирование хитов',
@@ -110,11 +111,18 @@ function validateHits(): boolean {
     { field: 'currentHp', value: form.hp.current, message: 'Укажите текущие хиты' },
   ])
 
-  if (form.hitDice.trim() === '') {
+  const hitDice = form.hitDice.trim()
+  if (hitDice === '') {
     fieldErrors.hitDice = 'Укажите кость хитов'
     return false
   }
 
+  if (hitDice.length > 20 || !hitDicePattern.test(hitDice)) {
+    fieldErrors.hitDice = 'Введите в формате 1d8: 1–2 цифры, d, 1–3 цифры'
+    return false
+  }
+
+  form.hitDice = hitDice
   fieldErrors.hitDice = ''
   return numbersValid
 }
@@ -337,6 +345,7 @@ function save(closeAfterSave = false) {
               class="combat-dialog-field"
               label="Кость хитов"
               placeholder="1d8"
+              maxlength="20"
               density="comfortable"
               required
               :error-messages="fieldErrors.hitDice"

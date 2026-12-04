@@ -28,6 +28,7 @@ const isEditing = computed(() => props.feature !== null)
 const form = reactive({
   name: props.feature?.name ?? '',
   description: props.feature?.description ?? '',
+  note: props.feature?.note ?? '',
 })
 const nameError = ref('')
 const saving = ref(false)
@@ -56,6 +57,7 @@ async function saveFeature(closeAfterSave = false) {
     const values = {
       name: form.name.trim(),
       description: form.description.trim(),
+      note: form.note.trim() || null,
     }
     const feature = props.feature
       ? await updateCharacterFeature(props.characterId, props.feature.id, values)
@@ -130,6 +132,17 @@ async function saveFeature(closeAfterSave = false) {
             maxlength="5000"
             rows="4"
             auto-grow
+            :disabled="saving"
+          />
+
+          <v-textarea
+            v-model="form.note"
+            class="feature-dialog-field"
+            label="Заметка (необязательно)"
+            maxlength="1000"
+            rows="2"
+            auto-grow
+            clearable
             :disabled="saving"
           />
         </v-card-text>
