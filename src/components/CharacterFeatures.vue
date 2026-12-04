@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { CharacterFeature } from '@/types/character'
 import { deleteCharacterFeature } from '@/api/character/features'
+import { useConfirmationStore } from '@/stores/confirmation'
 import CharacterFeatureDialog from './modal/CharacterFeatureDialog.vue'
 
 const props = defineProps<{
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 const dialogOpen = ref(false)
 const activeFeatureId = ref<string | null>(null)
 const isSaving = ref(false)
+const confirmations = useConfirmationStore()
 
 const activeFeature = computed(
   () => props.features.find((feature) => feature.id === activeFeatureId.value) ?? null,
@@ -45,7 +47,11 @@ function handleFeatureUpdated(updatedFeature: CharacterFeature) {
 }
 
 async function removeFeature(feature: CharacterFeature) {
-  if (!window.confirm(`Удалить умение «${feature.name}»?`)) return
+  const confirmed = await confirmations.confirm({
+    title: 'Удалить умение?',
+    message: `Умение «${feature.name}» будет удалено без возможности восстановления.`,
+  })
+  if (!confirmed) return
 
   isSaving.value = true
 

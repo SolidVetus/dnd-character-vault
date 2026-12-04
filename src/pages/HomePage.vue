@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import { createCharacter, deleteCharacter, getAllCharacters } from '@/api/characters'
+import { useConfirmationStore } from '@/stores/confirmation'
 import { getAvatarUrl } from '@/utils/avatar'
 
 interface CharacterPreview {
@@ -13,6 +14,7 @@ interface CharacterPreview {
 const characters = ref<CharacterPreview[]>([])
 const isLoading = ref(false)
 const error = ref('')
+const confirmations = useConfirmationStore()
 const { width } = useDisplay()
 
 onMounted(async () => {
@@ -40,6 +42,15 @@ async function handleCreateCharacter() {
 }
 
 async function handleDeleteCharacter(id: string) {
+  const character = characters.value.find((item) => item.id === id)
+  if (!character) return
+
+  const confirmed = await confirmations.confirm({
+    title: 'Удалить персонажа?',
+    message: `Персонаж «${character.characterName || 'Новый персонаж'}» будет удалён без возможности восстановления.`,
+  })
+  if (!confirmed) return
+
   error.value = ''
 
   try {

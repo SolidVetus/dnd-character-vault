@@ -3,6 +3,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { Character } from '@/types/character'
 import { getAvatarUrl } from '@/utils/avatar'
+import { useConfirmationStore } from '@/stores/confirmation'
 import {
   deleteCharacterAvatar,
   updateCharacterIdentity,
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 }>()
 
 const { smAndDown } = useDisplay()
+const confirmations = useConfirmationStore()
 
 const dialogOpen = computed({
   get: () => props.modelValue,
@@ -182,6 +184,12 @@ async function onAvatarSelected(event: Event) {
 
 async function removeAvatar() {
   if (!props.identity.avatarUrl || avatarBusy.value) return
+
+  const confirmed = await confirmations.confirm({
+    title: 'Удалить аватар?',
+    message: 'Аватар будет удалён без возможности восстановления.',
+  })
+  if (!confirmed) return
 
   avatarBusy.value = true
 

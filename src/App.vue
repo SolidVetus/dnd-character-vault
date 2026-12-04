@@ -3,10 +3,13 @@ import { computed, ref } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { createCharacter } from '@/api/characters'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useConfirmationStore } from '@/stores/confirmation'
 import { useNotificationStore } from '@/stores/notification'
 
 const route = useRoute()
 const router = useRouter()
+const confirmations = useConfirmationStore()
 const notifications = useNotificationStore()
 const { width } = useDisplay()
 
@@ -137,6 +140,15 @@ async function handleCreateCharacter() {
       closable
       close-text="Закрыть"
     />
+
+    <ConfirmDialog
+      :model-value="confirmations.request !== null"
+      :title="confirmations.request?.title ?? ''"
+      :message="confirmations.request?.message ?? ''"
+      :confirm-text="confirmations.request?.confirmText ?? 'Удалить'"
+      @update:model-value="(open) => !open && confirmations.respond(false)"
+      @confirm="confirmations.respond(true)"
+    />
   </v-app>
 </template>
 
@@ -165,6 +177,10 @@ async function handleCreateCharacter() {
   --delete-text: #9f2d20;
   --delete-hover-border: #9f2d20;
   --delete-hover-background: #fbe2d8;
+  --destructive-button-background: #b42318;
+  --destructive-button-border: #8f1b13;
+  --destructive-button-hover: #8f1b13;
+  --destructive-button-text: #ffffff;
 
   --theme-toggle-color: #3e2723;
   --dice-icon-color: #bf360c;
@@ -194,6 +210,10 @@ async function handleCreateCharacter() {
   --delete-text: #eae3d8;
   --delete-hover-border: #5c3a9f;
   --delete-hover-background: #5b4e69;
+  --destructive-button-background: #d92d20;
+  --destructive-button-border: #f04438;
+  --destructive-button-hover: #b42318;
+  --destructive-button-text: #ffffff;
 
   --theme-toggle-color: #cea87b;
   --dice-icon-color: #64b5f6;
@@ -361,6 +381,29 @@ body,
 .character-card__open-button:hover {
   border-color: var(--button-hover-border);
   background: var(--button-hover-background) !important;
+}
+
+.destructive-action-button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--destructive-button-border) !important;
+  border-radius: 8px;
+  background: var(--destructive-button-background) !important;
+  color: var(--destructive-button-text) !important;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.destructive-action-button:hover:not(:disabled) {
+  border-color: var(--destructive-button-hover) !important;
+  background: var(--destructive-button-hover) !important;
+}
+
+.destructive-action-button:focus-visible {
+  outline: 2px solid var(--destructive-button-background);
+  outline-offset: 3px;
 }
 
 .character-card__delete-button {

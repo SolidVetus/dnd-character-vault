@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { Character, EquipmentItem } from '@/types/character'
 import { deleteEquipmentItem, type CharacterCurrency } from '@/api/character/equipment'
+import { useConfirmationStore } from '@/stores/confirmation'
 import CharacterEquipmentDialog from './modal/CharacterEquipmentDialog.vue'
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const dialogOpen = ref(false)
 const dialogMode = ref<'currency' | 'item'>('item')
 const activeItemId = ref<string | null>(null)
 const deletingItemId = ref<string | null>(null)
+const confirmations = useConfirmationStore()
 const { width } = useDisplay()
 
 const activeItem = computed(
@@ -92,13 +94,19 @@ async function handleDeleteItem(itemId: string) {
   const removedItem = items.value[itemIndex]
   if (itemIndex === -1 || !removedItem) return
 
+  const confirmed = await confirmations.confirm({
+    title: 'Удалить предмет?',
+    message: `Предмет «${removedItem.name}» будет удалён без возможности восстановления.`,
+  })
+  if (!confirmed) return
+
   items.value.splice(itemIndex, 1)
   deletingItemId.value = itemId
 
   try {
     await deleteEquipmentItem(props.characterId, itemId)
     emitEquipmentUpdated()
-    emit('saved', 'Изменения сохранены')
+    emit('saved', `Предмет «${removedItem.name}» удалён`)
   } catch {
     items.value.splice(itemIndex, 0, removedItem)
     emit('error', 'Не удалось удалить предмет')

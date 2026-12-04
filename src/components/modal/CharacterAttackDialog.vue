@@ -6,6 +6,7 @@ import {
   deleteCharacterAttack,
   updateCharacterAttack,
 } from '@/api/character/attacks'
+import { useConfirmationStore } from '@/stores/confirmation'
 
 interface Props {
   modelValue: boolean
@@ -39,6 +40,7 @@ const nameError = ref('')
 const bonusError = ref('')
 const damageError = ref('')
 const saving = ref(false)
+const confirmations = useConfirmationStore()
 const isEditing = computed(() => props.attack !== null)
 const dialogTitle = computed(() =>
   isEditing.value ? 'Редактирование атаки/заклинания' : 'Добавление атаки/заклинания',
@@ -134,7 +136,12 @@ async function saveAttack(closeAfterSave = false) {
 
 async function deleteAttack() {
   if (!props.attack || saving.value) return
-  if (!window.confirm(`Удалить атаку «${props.attack.name}»?`)) return
+
+  const confirmed = await confirmations.confirm({
+    title: 'Удалить атаку?',
+    message: `Атака «${props.attack.name}» будет удалена без возможности восстановления.`,
+  })
+  if (!confirmed) return
 
   saving.value = true
 
@@ -228,8 +235,8 @@ async function deleteAttack() {
         <v-card-actions class="attack-dialog__actions">
           <v-btn
             v-if="isEditing"
-            class="attack-dialog__delete-button"
-            variant="text"
+            class="attack-dialog__delete-button destructive-action-button"
+            color="error"
             :disabled="saving"
             @click="deleteAttack"
           >
@@ -352,14 +359,6 @@ async function deleteAttack() {
 .attack-dialog__save-button:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
-}
-
-.attack-dialog__delete-button {
-  color: var(--delete-text);
-}
-
-.attack-dialog__delete-button:hover:not(:disabled) {
-  background: var(--delete-hover-background);
 }
 
 @media (max-width: 600px) {
