@@ -1,4 +1,4 @@
-import { apiRequest } from '@/api/http'
+import { ApiError, apiRequest } from '@/api/http'
 import type { Character } from '@/types/character'
 
 export type CharacterIdentityUpdate = Partial<Character['identity']>
@@ -37,7 +37,7 @@ export async function uploadCharacterAvatar(
       body: formData,
     })
   } catch (error: unknown) {
-    if (error instanceof Error && error.message.includes('413')) {
+    if (error instanceof ApiError && error.status === 413) {
       throw new Error('Изображение слишком большое. Максимальный размер — 5 MB')
     }
 
