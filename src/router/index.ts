@@ -14,6 +14,11 @@ const router = createRouter({
       component: () => import('@/pages/CharacterPage.vue'),
       props: true,
     },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/pages/NotFoundPage.vue'),
+    },
   ],
 })
 
