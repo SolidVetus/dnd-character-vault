@@ -34,7 +34,8 @@ const combatStats = computed(() => [
   { label: 'КД', value: String(props.combat.armorClass) },
   {
     label: 'Инициатива',
-    value: props.combat.initiative > 0 ? `+${props.combat.initiative}` : String(props.combat.initiative),
+    value:
+      props.combat.initiative > 0 ? `+${props.combat.initiative}` : String(props.combat.initiative),
   },
   { label: 'Скорость', value: String(props.combat.speed) },
 ])
@@ -47,9 +48,13 @@ const hitStats = computed(() => [
 ])
 
 watch(
-  () => props.combat.deathSaves,
-  (value) => Object.assign(deathSaves, value),
-  { immediate: true, deep: true },
+  [
+    () => props.characterId,
+    () => props.combat.deathSaves.successes,
+    () => props.combat.deathSaves.failures,
+  ],
+  () => Object.assign(deathSaves, props.combat.deathSaves),
+  { immediate: true },
 )
 
 function openDialog(section: CombatDialogSection) {

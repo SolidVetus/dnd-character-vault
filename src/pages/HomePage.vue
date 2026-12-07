@@ -13,6 +13,7 @@ interface CharacterPreview {
 
 const characters = ref<CharacterPreview[]>([])
 const isLoading = ref(false)
+const isCreatingCharacter = ref(false)
 const error = ref('')
 const confirmations = useConfirmationStore()
 const { width } = useDisplay()
@@ -31,6 +32,9 @@ onMounted(async () => {
 })
 
 async function handleCreateCharacter() {
+  if (isCreatingCharacter.value) return
+
+  isCreatingCharacter.value = true
   error.value = ''
 
   try {
@@ -38,6 +42,8 @@ async function handleCreateCharacter() {
     characters.value.push(newCharacter)
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Не удалось создать персонажа'
+  } finally {
+    isCreatingCharacter.value = false
   }
 }
 
@@ -142,6 +148,8 @@ async function handleDeleteCharacter(id: string) {
     v-if="characters.length === 0 && !isLoading"
     prepend-icon="mdi-plus"
     class="home-page__create-button"
+    :loading="isCreatingCharacter"
+    :disabled="isCreatingCharacter"
     @click="handleCreateCharacter"
   >
     Создать персонажа

@@ -7,20 +7,30 @@ export const useCharacterStore = defineStore('character', () => {
   const character = ref<Character | null>(null)
   const loading = ref(false)
   const loadError = ref('')
+  let loadRequestId = 0
 
   async function loadCharacter(id: string) {
+    const requestId = ++loadRequestId
+
     loading.value = true
     loadError.value = ''
     character.value = null
 
     try {
-      character.value = await getCharacter(id)
-      return true
+      const loadedCharacter = await getCharacter(id)
+      if (requestId !== loadRequestId) return 'stale'
+
+      character.value = loadedCharacter
+      return 'loaded'
     } catch (err) {
+      if (requestId !== loadRequestId) return 'stale'
+
       loadError.value = err instanceof Error ? err.message : 'Не удалось загрузить персонажа'
-      return false
+      return 'failed'
     } finally {
-      loading.value = false
+      if (requestId === loadRequestId) {
+        loading.value = false
+      }
     }
   }
 
@@ -31,6 +41,7 @@ export const useCharacterStore = defineStore('character', () => {
   }
 
   function clearCharacter() {
+    loadRequestId += 1
     character.value = null
     loading.value = false
     loadError.value = ''

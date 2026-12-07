@@ -30,9 +30,9 @@ const notifications = useNotificationStore()
 const { character, loading, loadError } = storeToRefs(characterStore)
 
 async function loadCharacter(id: string) {
-  const loaded = await characterStore.loadCharacter(id)
+  const result = await characterStore.loadCharacter(id)
 
-  if (!loaded) {
+  if (result === 'failed') {
     notifications.notifyError(loadError.value || 'Не удалось загрузить персонажа')
   }
 }
