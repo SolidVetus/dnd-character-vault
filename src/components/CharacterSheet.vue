@@ -55,7 +55,7 @@ function handleError(message: string) {
 </script>
 
 <template>
-  <v-container class="character-sheet">
+  <div class="character-sheet">
     <div v-if="loading" class="character-sheet__status">
       <v-progress-circular indeterminate />
       <p>Загружаем персонажа...</p>
@@ -195,7 +195,7 @@ function handleError(message: string) {
         </div>
       </div>
     </template>
-  </v-container>
+  </div>
 </template>
 
 <style scoped>
@@ -330,10 +330,6 @@ function handleError(message: string) {
 }
 
 @media (max-width: 700px) {
-  .character-sheet {
-    padding-inline: 12px;
-  }
-
   .character-sheet__heading {
     padding: 18px;
   }
