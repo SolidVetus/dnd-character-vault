@@ -351,10 +351,6 @@ body,
   background: var(--image-background);
 }
 
-.character-card__image .v-img__img {
-  object-position: top center;
-}
-
 .character-card__title {
   color: var(--heading-color);
   overflow-wrap: anywhere;

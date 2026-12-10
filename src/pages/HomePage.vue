@@ -98,9 +98,14 @@ async function handleDeleteCharacter(id: string) {
       <v-card rounded="lg" border flat class="h-100 character-card">
         <v-img
           :src="getAvatarUrl(character.avatarUrl) || '/img/placeholderImg.webp'"
-          height="380"
-          cover
-          class="bg-grey-lighten-4 character-card__image"
+          :alt="
+            character.avatarUrl
+              ? `Аватар персонажа «${character.characterName || 'Без имени'}»`
+              : 'Заглушка аватара персонажа'
+          "
+          :aspect-ratio="4 / 3"
+          :eager="false"
+          class="character-card__image"
         />
 
         <v-card-item>
