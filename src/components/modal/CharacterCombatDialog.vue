@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, toRef } from 'vue'
 import type { Character } from '@/types/character'
 import { updateCharacterCombat, updateCharacterHits } from '@/api/character/combat'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 type CombatDialogSection = 'combat' | 'hits'
 
@@ -20,11 +21,6 @@ const emit = defineEmits<{
   saved: [message: string]
   error: [message: string]
 }>()
-
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
 
 const form = reactive({
   armorClass: props.combat.armorClass,
@@ -47,15 +43,22 @@ type NumericInput = number | string | null | undefined
 
 const saving = ref(false)
 const hitDicePattern = /^\d{1,2}d\d{1,3}$/
+const { dialogOpen, closeDialog, markSavedFields } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form, hp: { ...form.hp } }),
+  saving,
+  (state) => {
+    Object.assign(form, { ...state, hp: { ...state.hp } })
+    for (const field of Object.keys(fieldErrors) as CombatField[]) {
+      fieldErrors[field] = ''
+    }
+  },
+)
 
 const dialogTitle = computed(() =>
   props.section === 'combat' ? 'Редактирование боевых характеристик' : 'Редактирование хитов',
 )
-
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
-}
 
 function clearFieldError(field: CombatField) {
   fieldErrors[field] = ''
@@ -145,6 +148,7 @@ async function saveCombat(closeAfterSave = false) {
     emit('updated', combat)
     emit('saved', 'Боевые характеристики сохранены')
 
+    markSavedFields(['armorClass', 'initiative', 'speed'])
     if (closeAfterSave) dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить боевые характеристики')
@@ -184,6 +188,11 @@ async function saveHits(closeAfterSave = false) {
     } else {
       failedParts.push('кость хитов')
     }
+
+    const savedFields: ('hp' | 'hitDice')[] = []
+    if (hpResult.status === 'fulfilled') savedFields.push('hp')
+    if (hitDiceResult.status === 'fulfilled') savedFields.push('hitDice')
+    markSavedFields(savedFields)
 
     if (failedParts.length < 2) {
       emit('updated', updatedCombat)

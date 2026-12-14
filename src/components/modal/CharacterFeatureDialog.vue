@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, toRef } from 'vue'
 import type { CharacterFeature } from '@/types/character'
 import { createCharacterFeature, updateCharacterFeature } from '@/api/character/features'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 interface Props {
   modelValue: boolean
@@ -19,11 +20,6 @@ const emit = defineEmits<{
   error: [message: string]
 }>()
 
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
-
 const isEditing = computed(() => props.feature !== null)
 const form = reactive({
   name: props.feature?.name ?? '',
@@ -32,11 +28,16 @@ const form = reactive({
 })
 const nameError = ref('')
 const saving = ref(false)
-
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
-}
+const { dialogOpen, closeDialog, markSaved } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form }),
+  saving,
+  (state) => {
+    Object.assign(form, state)
+    nameError.value = ''
+  },
+)
 
 function validateForm(): boolean {
   if (!form.name.trim()) {
@@ -71,6 +72,12 @@ async function saveFeature(closeAfterSave = false) {
       emit('saved', `Умение «${feature.name}» добавлено`)
     }
 
+    Object.assign(form, {
+      name: feature.name,
+      description: feature.description,
+      note: feature.note ?? '',
+    })
+    markSaved()
     if (closeAfterSave) dialogOpen.value = false
   } catch (err) {
     emit(

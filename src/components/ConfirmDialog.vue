@@ -19,7 +19,9 @@ const emit = defineEmits<{
 <template>
   <v-dialog
     :model-value="modelValue"
-    max-width="440"
+    width="440"
+    max-width="calc(100vw - 24px)"
+    scrollable
     @update:model-value="emit('update:modelValue', $event)"
   >
     <v-card class="confirm-dialog-card">
@@ -27,7 +29,6 @@ const emit = defineEmits<{
       <v-card-text class="confirm-dialog__message">{{ message }}</v-card-text>
       <v-divider />
       <v-card-actions class="confirm-dialog__actions">
-        <v-spacer />
         <v-btn
           class="confirm-dialog__cancel-button"
           variant="tonal"
@@ -70,6 +71,7 @@ const emit = defineEmits<{
 }
 
 .confirm-dialog__actions {
+  justify-content: flex-end;
   gap: 12px;
   padding: 16px;
 }
@@ -94,5 +96,32 @@ const emit = defineEmits<{
 .confirm-dialog__cancel-button:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .confirm-dialog-card {
+    max-height: 90dvh;
+  }
+
+  .confirm-dialog__title {
+    padding: 16px 16px 8px;
+    font-size: 1.05rem;
+  }
+
+  .confirm-dialog__message {
+    padding: 8px 16px 16px;
+  }
+
+  .confirm-dialog__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .confirm-dialog__actions :deep(.v-btn) {
+    width: 100%;
+    margin-inline: 0;
+  }
 }
 </style>

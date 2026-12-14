@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, toRef, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { Character } from '@/types/character'
 import { getAvatarUrl } from '@/utils/avatar'
 import { useConfirmationStore } from '@/stores/confirmation'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 import {
   deleteCharacterAvatar,
   updateCharacterIdentity,
@@ -27,11 +28,6 @@ const emit = defineEmits<{
 
 const { smAndDown } = useDisplay()
 const confirmations = useConfirmationStore()
-
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
 
 function getFormValues(identity: Character['identity']) {
   return {
@@ -70,6 +66,19 @@ const fieldErrors = reactive<Record<IdentityField, string>>({
 const avatarBusy = ref(false)
 const avatarInput = ref<HTMLInputElement | null>(null)
 const avatarUrl = computed(() => getAvatarUrl(props.identity.avatarUrl))
+const dialogBusy = computed(() => isSaving.value || avatarBusy.value)
+const { dialogOpen, closeDialog, markSaved, markSavedFields } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form }),
+  dialogBusy,
+  (state) => {
+    Object.assign(form, state)
+    for (const field of Object.keys(fieldErrors) as IdentityField[]) {
+      fieldErrors[field] = ''
+    }
+  },
+)
 
 function syncForm(identity: Character['identity'] = props.identity) {
   Object.assign(form, getFormValues(identity))
@@ -148,11 +157,6 @@ watch(
     if (!dialogOpen.value) syncForm(identity)
   },
 )
-
-function closeDialog() {
-  if (isSaving.value) return
-  dialogOpen.value = false
-}
 
 function openAvatarPicker() {
   avatarInput.value?.click()
@@ -247,6 +251,7 @@ async function saveIdentity() {
     Object.assign(form, getFormValues(identity))
     emit('updated', identity)
     emit('saved', 'Изменения сохранены')
+    markSaved()
     dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить изменения')
@@ -283,6 +288,7 @@ async function saveIdentityField(field: IdentityField) {
     Object.assign(form, { [field]: identity[field] })
     emit('updated', identity)
     emit('saved', 'Изменение сохранено')
+    markSavedFields([field])
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить изменения')
   } finally {
@@ -295,7 +301,7 @@ async function saveIdentityField(field: IdentityField) {
   <v-dialog
     v-model="dialogOpen"
     :fullscreen="smAndDown"
-    :persistent="isSaving"
+    :persistent="dialogBusy"
     max-width="900"
     scrollable
   >
@@ -307,7 +313,7 @@ async function saveIdentityField(field: IdentityField) {
           icon="mdi-close"
           variant="text"
           aria-label="Закрыть"
-          :disabled="isSaving"
+          :disabled="dialogBusy"
           @click="closeDialog"
         />
       </v-card-title>
@@ -530,7 +536,7 @@ async function saveIdentityField(field: IdentityField) {
         >
           Сохранить изменения
         </v-btn>
-        <v-btn variant="text" :disabled="isSaving" @click="closeDialog">Отмена</v-btn>
+        <v-btn variant="text" :disabled="dialogBusy" @click="closeDialog">Отмена</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

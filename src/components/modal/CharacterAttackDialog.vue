@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, toRef } from 'vue'
 import type { CharacterAttack } from '@/types/character'
 import {
   createCharacterAttack,
@@ -7,6 +7,7 @@ import {
   updateCharacterAttack,
 } from '@/api/character/attacks'
 import { useConfirmationStore } from '@/stores/confirmation'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 interface Props {
   modelValue: boolean
@@ -25,11 +26,6 @@ const emit = defineEmits<{
   error: [message: string]
 }>()
 
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
-
 const form = reactive({
   name: props.attack?.name ?? '',
   attackBonus: props.attack?.attackBonus ?? null,
@@ -41,15 +37,22 @@ const bonusError = ref('')
 const damageError = ref('')
 const saving = ref(false)
 const confirmations = useConfirmationStore()
+const { dialogOpen, closeDialog, markSaved } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form }),
+  saving,
+  (state) => {
+    Object.assign(form, state)
+    nameError.value = ''
+    bonusError.value = ''
+    damageError.value = ''
+  },
+)
 const isEditing = computed(() => props.attack !== null)
 const dialogTitle = computed(() =>
   isEditing.value ? 'Редактирование атаки/заклинания' : 'Добавление атаки/заклинания',
 )
-
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
-}
 
 function updateBonus(value: unknown) {
   bonusError.value = ''
@@ -121,8 +124,14 @@ async function saveAttack(closeAfterSave = false) {
       })
       emit('created', created)
       emit('saved', `Атака «${created.name}» добавлена`)
+      Object.assign(form, {
+        name: created.name,
+        attackBonus: created.attackBonus,
+        damage: created.damage,
+      })
     }
 
+    markSaved()
     if (closeAfterSave) dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить атаку')
@@ -146,6 +155,7 @@ async function deleteAttack() {
     await deleteCharacterAttack(props.characterId, props.attack.id)
     emit('deleted', props.attack.id)
     emit('saved', `Атака «${props.attack.name}» удалена`)
+    markSaved()
     dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось удалить атаку')

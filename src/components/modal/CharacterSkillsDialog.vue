@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { reactive, ref, toRef, useTemplateRef } from 'vue'
 import { useDisplay } from 'vuetify/lib/entry-bundler.mjs'
 import type { CharacterSkill } from '@/types/character'
 import { updateCharacterSkill } from '@/api/character/abilities'
 import { useSparkles } from '@/composables/useSparkles'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 interface Props {
   modelValue: boolean
@@ -20,11 +21,6 @@ const emit = defineEmits<{
   error: [message: string]
 }>()
 
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
-
 const form = reactive({
   proficient: props.skill.proficient,
   bonus: props.skill.bonus,
@@ -34,11 +30,16 @@ const saving = ref(false)
 const proficiencyButton = useTemplateRef<HTMLDivElement>('proficiencyButton')
 const { playSparkles } = useSparkles()
 const { width } = useDisplay()
-
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
-}
+const { dialogOpen, closeDialog, markSaved } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form }),
+  saving,
+  (state) => {
+    Object.assign(form, state)
+    bonusError.value = ''
+  },
+)
 
 function updateBonus(value: unknown) {
   bonusError.value = ''
@@ -93,6 +94,7 @@ async function saveSkill(closeAfterSave = false) {
     emit('updated', updated)
     emit('saved', `Навык «${updated.name}»: изменения сохранены.`)
 
+    markSaved()
     if (closeAfterSave) dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить навык')

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { reactive, ref, toRef } from 'vue'
 import type { AbilityId, Character } from '@/types/character'
 import { updateCharacterAbility } from '@/api/character/abilities'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 interface Props {
   modelValue: boolean
@@ -19,11 +20,6 @@ const emit = defineEmits<{
   error: [message: string]
 }>()
 
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
-
 const abilityNames: Record<AbilityId, string> = {
   str: 'Сила',
   dex: 'Ловкость',
@@ -37,6 +33,16 @@ const form = reactive({ ...props.abilities[props.ability] })
 const abilityError = ref('')
 const modError = ref('')
 const saving = ref(false)
+const { dialogOpen, closeDialog, markSaved } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ ...form }),
+  saving,
+  (state) => {
+    Object.assign(form, state)
+    clearErrors()
+  },
+)
 
 function clearErrors() {
   abilityError.value = ''
@@ -59,11 +65,6 @@ function validateForm(): boolean {
   return true
 }
 
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
-}
-
 async function saveAbility(closeAfterSave = false) {
   if (saving.value || !validateForm()) return
 
@@ -79,6 +80,7 @@ async function saveAbility(closeAfterSave = false) {
     emit('updated', props.ability, updated)
     emit('saved', `Характеристика(${abilityNames[props.ability]}) сохранена`)
 
+    markSaved()
     if (closeAfterSave) dialogOpen.value = false
   } catch (err) {
     emit('error', err instanceof Error ? err.message : 'Не удалось сохранить характеристику')

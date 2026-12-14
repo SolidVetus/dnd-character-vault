@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, toRef, watch } from 'vue'
 import type { CharacterCurrency } from '@/api/character/equipment'
 import {
   createEquipmentItem,
@@ -8,6 +8,7 @@ import {
   type EquipmentItemCreate,
 } from '@/api/character/equipment'
 import type { EquipmentItem } from '@/types/character'
+import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 const currencyFields = [
   { key: 'cp', label: 'Медные (ММ)' },
@@ -35,11 +36,6 @@ const emit = defineEmits<{
   saved: [message: string]
   error: [message: string]
 }>()
-
-const dialogOpen = computed({
-  get: () => props.modelValue,
-  set: (open: boolean) => emit('update:modelValue', open),
-})
 
 const isEditing = computed(() => props.mode === 'item' && props.item !== null)
 const dialogTitle = computed(() => {
@@ -73,6 +69,19 @@ const itemForm = reactive({
 const itemNameError = ref('')
 const itemQuantityError = ref('')
 const saving = ref(false)
+const { dialogOpen, closeDialog, markSaved } = useUnsavedChangesDialog(
+  toRef(props, 'modelValue'),
+  (open) => emit('update:modelValue', open),
+  () => ({ currencyValues: { ...currencyValues }, itemForm: { ...itemForm } }),
+  saving,
+  (state) => {
+    Object.assign(currencyValues, state.currencyValues)
+    Object.assign(itemForm, state.itemForm)
+    for (const field of currencyFields) currencyErrors[field.key] = ''
+    itemNameError.value = ''
+    itemQuantityError.value = ''
+  },
+)
 
 watch(
   () => props.currency,
@@ -179,6 +188,7 @@ async function saveCurrency(closeAfterSave: boolean) {
   }
   emit('currency-updated', updatedCurrency)
   emit('saved', 'Валюта сохранена')
+  markSaved()
   if (closeAfterSave) dialogOpen.value = false
 }
 
@@ -195,6 +205,11 @@ async function saveItem(closeAfterSave: boolean) {
     : await createEquipmentItem(props.characterId, values)
 
   if (isEditing.value) {
+    Object.assign(itemForm, {
+      name: item.name,
+      quantity: String(item.quantity),
+      note: item.note ?? '',
+    })
     emit('item-updated', item)
     emit('saved', `Предмет «${item.name}» сохранён`)
   } else {
@@ -205,6 +220,7 @@ async function saveItem(closeAfterSave: boolean) {
     }
   }
 
+  markSaved()
   if (closeAfterSave) dialogOpen.value = false
 }
 
@@ -229,11 +245,6 @@ async function save(closeAfterSave = false) {
   } finally {
     saving.value = false
   }
-}
-
-function closeDialog() {
-  if (saving.value) return
-  dialogOpen.value = false
 }
 </script>
 
