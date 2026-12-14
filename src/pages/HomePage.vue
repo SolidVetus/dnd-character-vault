@@ -77,6 +77,13 @@ async function handleDeleteCharacter(id: string) {
 </script>
 
 <template>
+  <div class="mb-4 home-page__intro">
+    <h1 class="text-h4 font-weight-bold mb-2 home-page__title">Мои персонажи</h1>
+    <p class="text-body-1 text-medium-emphasis home-page__subtitle">
+      Твои приключения начинаются здесь.
+    </p>
+  </div>
+
   <v-alert v-if="isLoading" type="info" variant="tonal" class="mb-4">
     Загружаем персонажей...
   </v-alert>
@@ -93,13 +100,6 @@ async function handleDeleteCharacter(id: string) {
   >
     Персонажей пока нет.
   </v-alert>
-
-  <div class="mb-8 home-page__intro">
-    <h1 class="text-h4 font-weight-bold mb-2 home-page__title">Мои персонажи</h1>
-    <p class="text-body-1 text-medium-emphasis home-page__subtitle">
-      Твои приключения начинаются здесь.
-    </p>
-  </div>
 
   <v-row v-if="!isLoading && characters.length > 0" class="character-grid">
     <v-col v-for="character in characters" :key="character.id" cols="12" sm="6" md="3">
