@@ -90,6 +90,7 @@ function validateIdentityField(field: IdentityField, value: unknown): true | str
   }
 
   if (field === 'experiencePoints') {
+    if (value == null || value === '') return true
     return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 9999999
       ? true
       : 'Опыт должен быть целым числом от 0 до 9999999'
@@ -100,6 +101,11 @@ function validateIdentityField(field: IdentityField, value: unknown): true | str
 
 function normalizeAge(value: unknown): number | null {
   if (value == null || value === '') return null
+  return typeof value === 'number' ? value : Number(value)
+}
+
+function normalizeExperiencePoints(value: unknown): number {
+  if (value == null || value === '') return 0
   return typeof value === 'number' ? value : Number(value)
 }
 
@@ -234,7 +240,7 @@ async function saveIdentity() {
       race: normalizeText(form.race),
       background: normalizeText(form.background),
       alignment: normalizeText(form.alignment),
-      experiencePoints: form.experiencePoints,
+      experiencePoints: normalizeExperiencePoints(form.experiencePoints),
       age: normalizeAge(form.age),
     })
 
@@ -268,7 +274,7 @@ async function saveIdentityField(field: IdentityField) {
         : field === 'age'
           ? normalizeAge(form.age)
           : field === 'experiencePoints'
-            ? form[field]
+            ? normalizeExperiencePoints(form[field])
             : normalizeText(form[field])
     const identity = await updateCharacterIdentity(props.characterId, {
       [field]: value,
@@ -317,6 +323,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.characterName"
                     :ref="(instance) => setFieldRef('characterName', instance)"
                     class="identity-field"
+                    active
                     label="Имя персонажа *"
                     maxlength="100"
                     :rules="[(value: unknown) => validateIdentityField('characterName', value)]"
@@ -335,6 +342,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.playerName"
                     :ref="(instance) => setFieldRef('playerName', instance)"
                     class="identity-field"
+                    active
                     label="Имя игрока"
                     maxlength="100"
                     :error-messages="fieldErrors.playerName"
@@ -351,6 +359,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.classLevel"
                     :ref="(instance) => setFieldRef('classLevel', instance)"
                     class="identity-field"
+                    active
                     label="Класс и уровень"
                     maxlength="100"
                     :error-messages="fieldErrors.classLevel"
@@ -367,6 +376,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.race"
                     :ref="(instance) => setFieldRef('race', instance)"
                     class="identity-field"
+                    active
                     label="Раса"
                     maxlength="100"
                     :error-messages="fieldErrors.race"
@@ -383,6 +393,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.background"
                     :ref="(instance) => setFieldRef('background', instance)"
                     class="identity-field"
+                    active
                     label="Предыстория"
                     maxlength="100"
                     :error-messages="fieldErrors.background"
@@ -399,6 +410,7 @@ async function saveIdentityField(field: IdentityField) {
                     v-model="form.alignment"
                     :ref="(instance) => setFieldRef('alignment', instance)"
                     class="identity-field"
+                    active
                     label="Мировоззрение"
                     maxlength="100"
                     :error-messages="fieldErrors.alignment"
@@ -416,6 +428,7 @@ async function saveIdentityField(field: IdentityField) {
                     :ref="(instance) => setFieldRef('experiencePoints', instance)"
                     label="Опыт"
                     class="identity-field"
+                    active
                     type="number"
                     min="0"
                     max="9999999"
@@ -435,6 +448,7 @@ async function saveIdentityField(field: IdentityField) {
                     :ref="(instance) => setFieldRef('age', instance)"
                     label="Возраст"
                     class="identity-field"
+                    active
                     type="number"
                     min="0"
                     max="9999"
@@ -577,7 +591,6 @@ async function saveIdentityField(field: IdentityField) {
 }
 
 .identity-field :deep(.v-field-label) {
-  transform: translateY(-4px);
   color: var(--text-muted);
 }
 
