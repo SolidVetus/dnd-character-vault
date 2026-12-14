@@ -65,7 +65,6 @@ async function saveProficienciesAndLanguages() {
       />
 
       <v-card-actions class="proficiencies-languages__actions">
-        <v-spacer />
         <v-btn
           class="proficiencies-languages__save-button"
           variant="flat"
@@ -147,6 +146,8 @@ async function saveProficienciesAndLanguages() {
 }
 
 .proficiencies-languages__actions {
+  display: flex;
+  justify-content: flex-end;
   padding: 8px 0 0;
 }
 
@@ -177,5 +178,11 @@ async function saveProficienciesAndLanguages() {
 .proficiencies-languages__save-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+@media (max-width: 700px) {
+  .proficiencies-languages__actions {
+    justify-content: center;
+  }
 }
 </style>

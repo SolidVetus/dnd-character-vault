@@ -238,7 +238,8 @@ const identityDetails = computed(() => [
   }
 
   .identity-summary__details {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .character-avatar--summary {
@@ -250,7 +251,13 @@ const identityDetails = computed(() => [
   }
 }
 
-@media (max-width: 600px) {
+@container identity-card (max-width: 280px) {
+  .identity-summary__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
   .section-content {
     padding: 12px;
   }
@@ -261,15 +268,15 @@ const identityDetails = computed(() => [
   }
 
   .identity-summary__details > div {
-    padding: 9px 10px;
+    padding: 8px;
   }
 
   .identity-summary__details dt {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
   }
 
   .identity-summary__details dd {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
 
   .identity-summary__body {

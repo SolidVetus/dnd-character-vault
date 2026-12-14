@@ -248,7 +248,7 @@ async function saveFeature(closeAfterSave = false) {
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .feature-dialog__title {
     padding-inline: 16px;
     font-size: 1.05rem;

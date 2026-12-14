@@ -457,7 +457,7 @@ function setDeathSaveFailures(value: number) {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .combat-card__actions {
     justify-content: center;
   }

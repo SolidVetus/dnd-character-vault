@@ -226,4 +226,59 @@ function openAbilityDialog(ability: AbilityId) {
     max-width: 320px;
   }
 }
+
+@media (max-width: 700px) {
+  .abilities-section {
+    margin-bottom: 18px;
+  }
+
+  .abilities-section__title {
+    margin-bottom: 12px;
+  }
+
+  .abilities-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ability-card {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    padding: 5px;
+  }
+
+  .ability-card__inner {
+    min-height: 0;
+    padding: 8px 6px;
+  }
+
+  .ability-card__name {
+    padding-bottom: 5px;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+
+  .ability-card__score {
+    flex: 0 0 auto;
+    min-height: 34px;
+    font-size: 1.8rem;
+  }
+
+  .ability-card__modifier {
+    width: 54px;
+    height: 38px;
+    margin-top: 2px;
+    font-size: 1rem;
+  }
+
+  .abilities__edit-button {
+    min-height: 34px;
+    margin-top: 6px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+}
 </style>

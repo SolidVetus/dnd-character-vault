@@ -275,7 +275,7 @@ async function saveAbility(closeAfterSave = false) {
   padding: 16px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .identity-dialog-card {
     max-height: 90dvh;
   }

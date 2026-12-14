@@ -277,26 +277,44 @@ function formatBonus(bonus: number | null): string {
 
 @container attacks-card (max-width: 420px) {
   .attacks-section__content {
-    padding: 1rem;
+    padding: 10px;
   }
 
-  .table-header,
-  .attack-row__bonus,
-  .attack-row__name,
-  .attack-row__damage {
-    font-size: 0.72rem;
+  .table-header {
+    display: none;
   }
 
-  .table-header span,
-  .attack-row__name,
-  .attack-row__bonus,
-  .attack-row__damage {
-    padding: 3px;
-  }
-
-  .table-header,
   .attack-row {
-    grid-template-columns: minmax(0, 1.1fr) minmax(44px, 0.48fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name bonus'
+      'damage damage';
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 44px;
+    margin: 8px 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  .attack-row__name {
+    grid-area: name;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  .attack-row__bonus {
+    grid-area: bonus;
+    min-width: 44px;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+
+  .attack-row__damage {
+    grid-area: damage;
+    padding: 0;
+    font-size: 0.8rem;
   }
 }
 </style>

@@ -699,7 +699,7 @@ async function saveIdentityField(field: IdentityField) {
   background: var(--delete-hover-background);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .identity-dialog-card {
     max-height: 100dvh;
     border-radius: 0;

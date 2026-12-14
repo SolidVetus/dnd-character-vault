@@ -178,8 +178,6 @@ async function saveField(field: PersonalityField) {
         />
 
         <v-card-actions class="personality-block__actions">
-          <v-spacer />
-
           <v-btn
             class="personality-block__save-button"
             variant="flat"
@@ -282,6 +280,8 @@ async function saveField(field: PersonalityField) {
 }
 
 .personality-block__actions {
+  display: flex;
+  justify-content: flex-end;
   padding: 8px 0 0;
 }
 
@@ -314,13 +314,17 @@ async function saveField(field: PersonalityField) {
   opacity: 0.6;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .personality-stack {
     gap: 20px;
   }
 
   .personality-block {
     padding: 14px;
+  }
+
+  .personality-block__actions {
+    justify-content: center;
   }
 }
 </style>

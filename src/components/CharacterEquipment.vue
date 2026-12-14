@@ -481,6 +481,10 @@ async function handleDeleteItem(itemId: string) {
   .equipment__currency {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .equipment__add-button {
+    justify-self: center;
+  }
 }
 
 @media (max-width: 420px) {
