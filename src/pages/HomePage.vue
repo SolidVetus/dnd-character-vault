@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { createCharacter, deleteCharacter, getAllCharacters } from '@/api/characters'
 import { useConfirmationStore } from '@/stores/confirmation'
+import { useNotificationStore } from '@/stores/notification'
 import { getAvatarUrl } from '@/utils/avatar'
 
 interface CharacterPreview {
@@ -12,6 +14,8 @@ interface CharacterPreview {
 }
 
 const characters = ref<CharacterPreview[]>([])
+const router = useRouter()
+const notifications = useNotificationStore()
 const isLoading = ref(false)
 const isCreatingCharacter = ref(false)
 const error = ref('')
@@ -39,7 +43,11 @@ async function handleCreateCharacter() {
 
   try {
     const newCharacter = await createCharacter()
-    characters.value.push(newCharacter)
+    notifications.notifySuccess('Персонаж создан')
+    await router.push({
+      name: 'character',
+      params: { id: newCharacter.id },
+    })
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Не удалось создать персонажа'
   } finally {

@@ -37,6 +37,7 @@ async function handleCreateCharacter() {
 
   try {
     const newCharacter = await createCharacter()
+    notifications.notifySuccess('Персонаж создан')
 
     await router.push({
       name: 'character',
@@ -295,7 +296,8 @@ body,
     drop-shadow(0 0 8px color-mix(in srgb, var(--accent-color) 35%, transparent));
 }
 
-.app-header__create-button {
+.app-header__create-button,
+.home-page__create-button {
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid var(--button-border);
@@ -309,7 +311,8 @@ body,
     border-color 0.15s ease;
 }
 
-.app-header__create-button:hover {
+.app-header__create-button:hover,
+.home-page__create-button:hover {
   border-color: var(--button-hover-border);
   background: var(--button-hover-background) !important;
 }
