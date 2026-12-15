@@ -517,7 +517,7 @@ async function saveIdentityField(field: IdentityField) {
 
                 <div class="text-caption text-medium-emphasis">
                   PNG, JPEG или WebP.<br />
-                  Максимальный размер — 5mb.
+                  Максимальный размер — 5 MB.
                 </div>
               </div>
             </v-col>

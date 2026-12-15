@@ -78,7 +78,7 @@ async function saveAbility(closeAfterSave = false) {
 
     Object.assign(form, updated)
     emit('updated', props.ability, updated)
-    emit('saved', `Характеристика(${abilityNames[props.ability]}) сохранена`)
+    emit('saved', `Характеристика «${abilityNames[props.ability]}» сохранена`)
 
     markSaved()
     if (closeAfterSave) dialogOpen.value = false

@@ -124,7 +124,7 @@ async function handleDeleteItem(itemId: string) {
         <div class="equipment__section-heading">
           <h3 id="currency-title">Валюта</h3>
           <v-tooltip
-            :text="`Редактировать колличество валюты`"
+            text="Редактировать количество валюты"
             location="bottom"
             :disabled="width <= 760"
           >

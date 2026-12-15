@@ -93,7 +93,7 @@ function formatBonus(bonus: number | null): string {
           </v-tooltip>
         </div>
 
-        <p v-else class="empty-message">Пока нет атак.</p>
+        <p v-else class="empty-message">Пока нет атак и заклинаний.</p>
         <v-btn
           variant="flat"
           block
