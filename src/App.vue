@@ -41,7 +41,7 @@ watch(
   { immediate: true },
 )
 
-const isDarkTheme = ref(localStorage.getItem('theme') === 'dark')
+const isDarkTheme = ref(document.documentElement.dataset.theme === 'dark')
 const isCreatingCharacter = ref(false)
 
 const isCharacterPage = computed(() => route.name === 'character')
@@ -52,10 +52,16 @@ const themeLabel = computed(() =>
   isDarkTheme.value ? 'Включить светлую тему' : 'Включить тёмную тему',
 )
 
-function toggleTheme() {
-  isDarkTheme.value = !isDarkTheme.value
+function setTheme(isDark: boolean) {
+  const theme = isDark ? 'dark' : 'light'
 
-  localStorage.setItem('theme', isDarkTheme.value ? 'dark' : 'light')
+  isDarkTheme.value = isDark
+  document.documentElement.dataset.theme = theme
+  localStorage.setItem('theme', theme)
+}
+
+function toggleTheme() {
+  setTheme(!isDarkTheme.value)
 }
 
 async function handleCreateCharacter() {
@@ -80,7 +86,7 @@ async function handleCreateCharacter() {
 </script>
 
 <template>
-  <v-app :theme="isDarkTheme ? 'dark' : 'light'" :class="{ 'theme-dark': isDarkTheme }">
+  <v-app :theme="isDarkTheme ? 'dark' : 'light'">
     <v-app-bar flat class="app-header">
       <v-container class="d-flex align-center app-header__content">
         <v-tooltip text="На главную" location="bottom" :disabled="width <= 760">
@@ -182,72 +188,6 @@ async function handleCreateCharacter() {
 </template>
 
 <style>
-:root {
-  color-scheme: light;
-  --page-background: #f7f0e5;
-  --page-surface: #fffaf3;
-  --border-color: #d8cbbb;
-  --heading-color: #3e2723;
-  --text-color: #3e2723;
-  --text-muted: #78675d;
-  --accent-color: #bf360c;
-
-  --button-border: #6f2b22;
-  --button-background: #bf360c;
-  --button-text: #fffdf8;
-  --button-hover-border: #e64a19;
-  --button-hover-background: #e64a19;
-
-  --card-hover-border: #bf360c;
-  --image-background: #f1e7d8;
-
-  --delete-border: #d8b9ad;
-  --delete-background: #fff4ef;
-  --delete-text: #9f2d20;
-  --delete-hover-border: #9f2d20;
-  --delete-hover-background: #fbe2d8;
-  --destructive-button-background: #b42318;
-  --destructive-button-border: #8f1b13;
-  --destructive-button-hover: #8f1b13;
-  --destructive-button-text: #ffffff;
-
-  --theme-toggle-color: #3e2723;
-  --dice-icon-color: #bf360c;
-}
-
-:root:has(.v-application.theme-dark) {
-  color-scheme: dark;
-  --page-background: #1f1c25;
-  --page-surface: #342f3e;
-  --border-color: #6d5f7d;
-  --heading-color: #cea87b;
-  --text-color: #eae3d8;
-  --text-muted: #eae3d8;
-  --accent-color: #cea87b;
-
-  --button-border: #6d5f7d;
-  --button-background: #6d5f7d;
-  --button-text: #ffffff;
-  --button-hover-border: #5c3a9f;
-  --button-hover-background: #5b4e69;
-
-  --card-hover-border: #5c3a9f;
-  --image-background: #1d172a;
-
-  --delete-border: #6d5f7d;
-  --delete-background: #292431;
-  --delete-text: #eae3d8;
-  --delete-hover-border: #5c3a9f;
-  --delete-hover-background: #5b4e69;
-  --destructive-button-background: #d92d20;
-  --destructive-button-border: #f04438;
-  --destructive-button-hover: #b42318;
-  --destructive-button-text: #ffffff;
-
-  --theme-toggle-color: #cea87b;
-  --dice-icon-color: #64b5f6;
-}
-
 html,
 body,
 #app,
@@ -256,8 +196,6 @@ body,
   min-height: 100%;
 }
 
-html,
-body,
 #app,
 .v-application,
 .v-application__wrap,
