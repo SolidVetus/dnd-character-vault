@@ -1,17 +1,45 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { useDisplay } from 'vuetify'
 import { createCharacter } from '@/api/characters'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useConfirmationStore } from '@/stores/confirmation'
+import { useCharacterStore } from '@/stores/useCharacterStore'
 import { useNotificationStore } from '@/stores/notification'
 
 const route = useRoute()
 const router = useRouter()
+const { character } = storeToRefs(useCharacterStore())
 const confirmations = useConfirmationStore()
 const notifications = useNotificationStore()
 const { width } = useDisplay()
+
+watch(
+  () => ({
+    routeName: route.name,
+    routeId: route.params.id,
+    loadedCharacterId: character.value?.id,
+    characterName: character.value?.identity.characterName,
+  }),
+  ({ routeName, routeId, loadedCharacterId, characterName }) => {
+    if (routeName === 'character') {
+      const characterId = typeof routeId === 'string' ? routeId : ''
+      const name = typeof characterName === 'string' ? characterName.trim() : ''
+      const title =
+        characterId && loadedCharacterId === characterId
+          ? name || 'Новый персонаж'
+          : 'Персонаж не найден'
+
+      document.title = `${title}`
+      return
+    }
+
+    document.title = routeName === 'not-found' ? 'Страница не найдена' : 'Character Vault'
+  },
+  { immediate: true },
+)
 
 const isDarkTheme = ref(localStorage.getItem('theme') === 'dark')
 const isCreatingCharacter = ref(false)
