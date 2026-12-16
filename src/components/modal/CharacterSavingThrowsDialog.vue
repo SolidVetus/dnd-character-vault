@@ -136,6 +136,11 @@ async function saveSavingThrow(closeAfterSave = false) {
                     ? `Убрать владение спасброском «${props.savingThrow.name}»`
                     : `Добавить владение спасброском «${props.savingThrow.name}»`
                 "
+                :aria-label="
+                  form.proficient
+                    ? `Убрать владение спасброском «${props.savingThrow.name}»`
+                    : `Добавить владение спасброском «${props.savingThrow.name}»`
+                "
                 location="bottom"
                 :disabled="width <= 760"
               >

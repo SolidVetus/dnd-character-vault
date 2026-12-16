@@ -194,7 +194,7 @@ async function deleteAttack() {
               <v-text-field
                 v-model="form.name"
                 class="attack-dialog-field"
-                label="Название атаки или заклинания"
+                label="Название атаки или заклинания *"
                 maxlength="200"
                 required
                 :error-messages="nameError"
@@ -225,7 +225,7 @@ async function deleteAttack() {
               <v-text-field
                 v-model="form.damage"
                 class="attack-dialog-field"
-                label="Урон/вид"
+                label="Урон/вид *"
                 maxlength="200"
                 required
                 :error-messages="damageError"

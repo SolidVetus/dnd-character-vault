@@ -11,11 +11,11 @@ import type { EquipmentItem } from '@/types/character'
 import { useUnsavedChangesDialog } from '@/composables/useUnsavedChangesDialog'
 
 const currencyFields = [
-  { key: 'cp', label: 'Медные (ММ)' },
-  { key: 'sp', label: 'Серебряные (СМ)' },
-  { key: 'ep', label: 'Электрум (ЭМ)' },
-  { key: 'gp', label: 'Золотые (ЗМ)' },
-  { key: 'pp', label: 'Платиновые (ПМ)' },
+  { key: 'cp', label: 'Медные (ММ) *' },
+  { key: 'sp', label: 'Серебряные (СМ) *' },
+  { key: 'ep', label: 'Электрум (ЭМ) *' },
+  { key: 'gp', label: 'Золотые (ЗМ) *' },
+  { key: 'pp', label: 'Платиновые (ПМ) *' },
 ] as const satisfies { key: keyof CharacterCurrency; label: string }[]
 
 interface Props {
@@ -297,7 +297,7 @@ async function save(closeAfterSave = false) {
               <v-text-field
                 :model-value="itemForm.name"
                 class="equipment-dialog-field"
-                label="Название предмета"
+                label="Название предмета *"
                 maxlength="200"
                 required
                 clearable
@@ -310,7 +310,7 @@ async function save(closeAfterSave = false) {
               <v-text-field
                 :model-value="itemForm.quantity"
                 class="equipment-dialog-field"
-                label="Количество"
+                label="Количество *"
                 type="number"
                 min="1"
                 max="9999"

@@ -137,6 +137,7 @@ async function handleDeleteCharacter(id: string) {
 
           <v-tooltip
             :text="`Удалить персонажа «${character.characterName}»`"
+            :aria-label="`Удалить персонажа «${character.characterName}»`"
             location="bottom"
             :disabled="width <= 760"
           >

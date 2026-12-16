@@ -75,7 +75,7 @@ function formatBonus(bonus: number | null): string {
           <template #prepend>
             <v-icon
               :icon="skill.proficient ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'"
-              :aria-label="skill.proficient ? 'Есть владение' : 'Нет владения'"
+              aria-hidden="true"
               class="character-skills__proficiency-icon"
               :class="{ 'character-skills__proficiency-icon--proficient': skill.proficient }"
             />
@@ -86,6 +86,9 @@ function formatBonus(bonus: number | null): string {
             :class="{ 'character-skills__name--proficient': skill.proficient }"
           >
             {{ skill.name }} ({{ skill.ability.toUpperCase() }})
+            <span class="visually-hidden">
+              {{ skill.proficient ? 'Есть владение' : 'Нет владения' }}
+            </span>
           </v-list-item-title>
 
           <template #append>
@@ -93,6 +96,7 @@ function formatBonus(bonus: number | null): string {
               <span class="character-skills__bonus">{{ formatBonus(skill.bonus) }}</span>
               <v-tooltip
                 :text="`Редактировать навык: ${skill.name}`"
+                :aria-label="`Редактировать навык: ${skill.name}`"
                 location="bottom"
                 :disabled="width <= 760"
               >

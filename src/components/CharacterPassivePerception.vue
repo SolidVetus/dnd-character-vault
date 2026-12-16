@@ -74,6 +74,7 @@ async function savePassivePerception() {
 
         <v-tooltip
           text="Сохранить пассивную внимательность"
+          aria-label="Сохранить пассивную внимательность"
           location="bottom"
           :disabled="width <= 760"
         >

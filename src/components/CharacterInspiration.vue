@@ -68,6 +68,7 @@ function toggleInspiration() {
       <div class="inspiration__content">
         <v-tooltip
           :text="inspiration ? 'Убрать вдохновение' : 'Получить вдохновение'"
+          :aria-label="inspiration ? 'Убрать вдохновение' : 'Получить вдохновение'"
           location="bottom"
           :disabled="width <= 760"
         >

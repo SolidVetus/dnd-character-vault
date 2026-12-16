@@ -123,7 +123,7 @@ async function saveFeature(closeAfterSave = false) {
           <v-text-field
             v-model="form.name"
             class="feature-dialog-field"
-            label="Название"
+            label="Название *"
             maxlength="200"
             required
             :error-messages="nameError"

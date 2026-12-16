@@ -87,16 +87,18 @@ async function handleCreateCharacter() {
 
 <template>
   <v-app :theme="isDarkTheme ? 'dark' : 'light'">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
     <v-app-bar flat class="app-header">
       <v-container class="d-flex align-center app-header__content">
-        <v-tooltip text="На главную" location="bottom" :disabled="width <= 760">
+        <v-tooltip
+          text="На главную"
+          aria-label="На главную"
+          location="bottom"
+          :disabled="width <= 760"
+        >
           <template #activator="{ props }">
-            <RouterLink
-              v-bind="props"
-              :to="{ name: 'home' }"
-              class="app-header__home-link"
-              aria-label="На главную"
-            >
+            <RouterLink v-bind="props" :to="{ name: 'home' }" class="app-header__home-link">
               <v-icon icon="mdi-dice-d20" size="32" class="app-header__icon mr-3" />
 
               <v-toolbar-title class="font-weight-bold app-header__title">
@@ -144,7 +146,12 @@ async function handleCreateCharacter() {
           @click="handleCreateCharacter"
         />
 
-        <v-tooltip :text="themeLabel" location="bottom" :disabled="width <= 760">
+        <v-tooltip
+          :text="themeLabel"
+          :aria-label="themeLabel"
+          location="bottom"
+          :disabled="width <= 760"
+        >
           <template #activator="{ props }">
             <v-btn
               v-bind="props"
@@ -161,7 +168,7 @@ async function handleCreateCharacter() {
       </v-container>
     </v-app-bar>
 
-    <v-main>
+    <v-main id="main-content" tabindex="-1">
       <v-container class="home-page">
         <RouterView />
       </v-container>
@@ -232,6 +239,27 @@ body,
   background: var(--page-surface);
   border-bottom: 1px solid var(--border-color);
   color: var(--text-color);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 9999;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  transform: translateY(calc(-100% - 16px));
+  border: 2px solid var(--button-border);
+  border-radius: 8px;
+  background: var(--button-background);
+  color: var(--button-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 .app-header__content {

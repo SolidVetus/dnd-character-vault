@@ -125,6 +125,7 @@ async function handleDeleteItem(itemId: string) {
           <h3 id="currency-title">Валюта</h3>
           <v-tooltip
             text="Редактировать количество валюты"
+            aria-label="Редактировать количество валюты"
             location="bottom"
             :disabled="width <= 760"
           >
@@ -133,6 +134,7 @@ async function handleDeleteItem(itemId: string) {
                 v-bind="props"
                 class="equipment__currency-edit"
                 type="button"
+                aria-label="Редактировать количество валюты"
                 @click="handleEditCurrency"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -169,6 +171,7 @@ async function handleDeleteItem(itemId: string) {
             <div class="equipment__item-actions">
               <v-tooltip
                 :text="`Редактировать предмет: ${item.name}`"
+                :aria-label="`Редактировать предмет: ${item.name}`"
                 location="bottom"
                 :disabled="width <= 760"
               >
@@ -192,6 +195,7 @@ async function handleDeleteItem(itemId: string) {
 
               <v-tooltip
                 :text="`Удалить предмет: ${item.name}`"
+                :aria-label="`Удалить предмет: ${item.name}`"
                 location="bottom"
                 :disabled="width <= 760"
               >

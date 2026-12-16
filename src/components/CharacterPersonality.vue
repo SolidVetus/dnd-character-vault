@@ -37,31 +37,26 @@ const saving = reactive<Record<PersonalityField, boolean>>({
 const sections: {
   field: PersonalityField
   title: string
-  label: string
   hint: string
 }[] = [
   {
     field: 'traits',
     title: 'Черты характера',
-    label: 'Черты характера',
     hint: 'Опиши черты характера',
   },
   {
     field: 'ideals',
     title: 'Идеалы',
-    label: 'Идеалы',
     hint: 'Каждый идеал указывай с новой строки',
   },
   {
     field: 'bonds',
     title: 'Привязанности',
-    label: 'Привязанности',
     hint: 'Каждую привязанность указывай с новой строки',
   },
   {
     field: 'flaws',
     title: 'Слабости',
-    label: 'Слабости',
     hint: 'Каждую слабость указывай с новой строки',
   },
 ]
@@ -160,14 +155,14 @@ async function saveField(field: PersonalityField) {
 <template>
   <div class="personality-stack">
     <section v-for="section in sections" :key="section.field" class="personality-section">
-      <h2 class="personality-section__title">
+      <h2 :id="`personality-${section.field}-title`" class="personality-section__title">
         {{ section.title }}
       </h2>
 
       <v-card variant="outlined" class="personality-block">
         <v-textarea
           v-model="text[section.field]"
-          :aria-label="section.label"
+          :aria-labelledby="`personality-${section.field}-title`"
           :hint="section.hint"
           persistent-hint
           rows="1"

@@ -77,7 +77,7 @@ function formatBonus(bonus: number | null): string {
           <template #prepend>
             <v-icon
               :icon="savingThrow.proficient ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'"
-              :aria-label="savingThrow.proficient ? 'Есть владение' : 'Нет владения'"
+              aria-hidden="true"
               class="saving-throws__proficiency-icon"
               :class="{ 'saving-throws__proficiency-icon--proficient': savingThrow.proficient }"
             />
@@ -88,6 +88,9 @@ function formatBonus(bonus: number | null): string {
             :class="{ 'saving-throws__name--proficient': savingThrow.proficient }"
           >
             {{ savingThrow.name }} ({{ savingThrow.ability.toUpperCase() }})
+            <span class="visually-hidden">
+              {{ savingThrow.proficient ? 'Есть владение' : 'Нет владения' }}
+            </span>
           </v-list-item-title>
 
           <template #append>
@@ -95,6 +98,7 @@ function formatBonus(bonus: number | null): string {
               <span class="saving-throws__bonus">{{ formatBonus(savingThrow.bonus) }}</span>
               <v-tooltip
                 :text="`Редактировать спасбросок: ${savingThrow.name}`"
+                :aria-label="`Редактировать спасбросок: ${savingThrow.name}`"
                 location="bottom"
                 :disabled="width <= 760"
               >

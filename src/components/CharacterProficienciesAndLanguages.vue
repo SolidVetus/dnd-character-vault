@@ -49,12 +49,14 @@ async function saveProficienciesAndLanguages() {
 
 <template>
   <section class="proficiencies-languages">
-    <h2 class="proficiencies-languages__title">Прочие владения и языки</h2>
+    <h2 id="proficiencies-languages-title" class="proficiencies-languages__title">
+      Прочие владения и языки
+    </h2>
 
     <v-card variant="outlined" max-width="700" class="proficiencies-languages__card">
       <v-textarea
         v-model="text"
-        aria-label="Владения и языки"
+        aria-labelledby="proficiencies-languages-title"
         hint="Каждое владение или язык указывай с новой строки."
         persistent-hint
         rows="5"

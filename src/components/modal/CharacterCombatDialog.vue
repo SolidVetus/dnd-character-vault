@@ -249,7 +249,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model.number="form.armorClass"
               class="combat-dialog-field"
-              label="КД"
+              label="КД *"
               type="number"
               min="0"
               max="50"
@@ -266,7 +266,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model.number="form.initiative"
               class="combat-dialog-field"
-              label="Инициатива"
+              label="Инициатива *"
               type="number"
               min="-50"
               max="50"
@@ -283,7 +283,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model.number="form.speed"
               class="combat-dialog-field"
-              label="Скорость"
+              label="Скорость *"
               type="number"
               min="0"
               max="200"
@@ -302,7 +302,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model.number="form.hp.max"
               class="combat-dialog-field"
-              label="Максимум хитов"
+              label="Максимум хитов *"
               type="number"
               min="0"
               max="9999"
@@ -319,7 +319,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model.number="form.hp.current"
               class="combat-dialog-field"
-              label="Текущие хиты"
+              label="Текущие хиты *"
               type="number"
               min="0"
               max="9999"
@@ -352,7 +352,7 @@ function save(closeAfterSave = false) {
             <v-text-field
               v-model="form.hitDice"
               class="combat-dialog-field"
-              label="Кость хитов"
+              label="Кость хитов *"
               placeholder="1d8"
               maxlength="20"
               density="comfortable"

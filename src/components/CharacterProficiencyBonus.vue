@@ -76,7 +76,12 @@ async function saveProficiencyBonus() {
         />
       </div>
 
-      <v-tooltip text="Сохранить бонус мастерства" location="bottom" :disabled="width <= 760">
+      <v-tooltip
+        text="Сохранить бонус мастерства"
+        aria-label="Сохранить бонус мастерства"
+        location="bottom"
+        :disabled="width <= 760"
+      >
         <template #activator="{ props }">
           <v-btn
             v-bind="props"

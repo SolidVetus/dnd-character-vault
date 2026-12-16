@@ -70,24 +70,24 @@ function formatBonus(bonus: number | null): string {
           </div>
           <v-tooltip
             text="Нажмите на атаку, чтобы редактировать"
+            aria-label="Нажмите на атаку, чтобы редактировать"
             location="top"
             :disabled="width <= 760"
           >
             <template #activator="{ props }">
               <div v-bind="props">
-                <article
+                <button
                   v-for="attack in attacks"
                   :key="attack.id"
                   class="attack-row"
-                  role="button"
-                  tabindex="0"
+                  type="button"
                   :aria-label="`Редактировать атаку ${attack.name}`"
                   @click="openEditDialog(attack)"
                 >
                   <strong class="attack-row__name">{{ attack.name }}</strong>
                   <span class="attack-row__bonus">{{ formatBonus(attack.attackBonus) }}</span>
                   <span class="attack-row__damage">{{ attack.damage }}</span>
-                </article>
+                </button>
               </div>
             </template>
           </v-tooltip>
@@ -192,11 +192,16 @@ function formatBonus(bonus: number | null): string {
 
 .attack-row {
   min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
   border-bottom: 1px dashed var(--border-color);
   background: var(--page-background);
   color: var(--text-color);
   cursor: pointer;
   font-family: Georgia, 'Times New Roman', serif;
+  appearance: none;
+  text-align: left;
   transition: background-color 0.15s ease;
 }
 

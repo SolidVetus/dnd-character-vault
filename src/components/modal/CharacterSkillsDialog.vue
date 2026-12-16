@@ -136,6 +136,11 @@ async function saveSkill(closeAfterSave = false) {
                     ? `Убрать владение навыком «${props.skill.name}»`
                     : `Добавить владение навыком «${props.skill.name}»`
                 "
+                :aria-label="
+                  form.proficient
+                    ? `Убрать владение навыком «${props.skill.name}»`
+                    : `Добавить владение навыком «${props.skill.name}»`
+                "
                 location="bottom"
                 :disabled="width <= 760"
               >
