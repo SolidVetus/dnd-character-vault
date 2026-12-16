@@ -169,7 +169,7 @@ async function handleCreateCharacter() {
 
     <v-snackbar-queue
       v-model="notifications.queue"
-      location="top center"
+      location="bottom center"
       :total-visible="3"
       :timeout="5000"
       closable
