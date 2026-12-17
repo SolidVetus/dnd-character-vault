@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 
-import { updateProficiencyBonus } from '../api/character/abilities'
+import { updateProficiencyBonus } from '@/api/character/abilities'
 
 interface Props {
   characterId: string

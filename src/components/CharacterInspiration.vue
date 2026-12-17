@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
-import { updateInspiration } from '../api/character/abilities'
+import { updateInspiration } from '@/api/character/abilities'
 import { useSparkles } from '@/composables/useSparkles'
 
 interface Props {

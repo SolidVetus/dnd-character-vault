@@ -2,7 +2,7 @@
 import { watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useCharacterStore } from '@/stores/useCharacterStore'
-import { useNotificationStore } from '@/stores/notification.ts'
+import { useNotificationStore } from '@/stores/notification'
 
 import CharacterIdentity from './CharacterIdentity.vue'
 import CharacterAbilities from './CharacterAbilities.vue'

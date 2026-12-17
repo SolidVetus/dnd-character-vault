@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, toRef, useTemplateRef } from 'vue'
-import { useDisplay } from 'vuetify/lib/entry-bundler.mjs'
+import { useDisplay } from 'vuetify'
 import type { CharacterSkill } from '@/types/character'
 import { updateCharacterSkill } from '@/api/character/abilities'
 import { useSparkles } from '@/composables/useSparkles'

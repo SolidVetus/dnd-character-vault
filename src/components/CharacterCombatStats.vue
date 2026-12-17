@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import type { Character } from '@/types/character'
-import { updateCharacterDeathSaves } from '../api/character/combat'
+import { updateCharacterDeathSaves } from '@/api/character/combat'
 import CharacterCombatDialog from './modal/CharacterCombatDialog.vue'
 
 type CombatDialogSection = 'combat' | 'hits'

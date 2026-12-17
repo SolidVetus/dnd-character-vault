@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
-import { updatePassivePerception } from '../api/character/abilities'
+import { updatePassivePerception } from '@/api/character/abilities'
 
 interface Props {
   characterId: string
